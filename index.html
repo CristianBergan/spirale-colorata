@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Math Spiral - Controls First</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .controls-top {
+            background: #111;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 500px;
+            box-sizing: border-box;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        canvas {
+            border: 1px solid #333;
+            background-color: #000;
+            box-shadow: 0 0 30px rgba(0,255,136,0.1);
+        }
+
+        input[type=range] {
+            flex-grow: 1;
+            cursor: pointer;
+        }
+
+        button {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        button:hover { background: #ff6666; }
+
+        .label-text {
+            font-size: 0.9em;
+            color: #00ff88;
+            min-width: 140px;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls-top">
+        <div class="row">
+            <span class="label-text">Velocità Animazione:</span>
+            <input type="range" id="speedRange" min="1" max="50" value="10">
+            <button id="resetBtn">Reset</button>
+        </div>
+        <div class="formula">
+            r = 4 * sin(24θ / 25) + 10
+        </div>
+    </div>
+
+    <canvas id="mathCanvas" width="500" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById('mathCanvas');
+        const ctx = canvas.getContext('2d');
+        const speedInput = document.getElementById('speedRange');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let theta = 0;
+        const scale = 15;
+        let animationId;
+
+        function drawGrid() {
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 1;
+            for(let i = 0; i <= canvas.width; i += 50) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+            }
+        }
+
+        function getPoint(t) {
+            // Equazione originale dal video
+            const r = 4 * Math.sin((24 * t) / 25) + 10;
+            const x = r * Math.cos(t);
+            const y = r * Math.sin(t);
+            return {
+                x: canvas.width / 2 + x * scale,
+                y: canvas.height / 2 - y * scale
+            };
+        }
+
+        function animate() {
+            // Il numero di iterazioni per frame è controllato dallo slider
+            const iterations = parseInt(speedInput.value);
+            
+            for(let i = 0; i < iterations; i++) {
+                const p1 = getPoint(theta);
+                theta += 0.02; // Incremento angolare costante
+                const p2 = getPoint(theta);
+
+                ctx.strokeStyle = `hsl(${(theta * 20) % 360}, 70%, 60%)`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+
+            if (theta < 50 * Math.PI) {
+                animationId = requestAnimationFrame(animate);
+            }
+        }
+
+        function reset() {
+            cancelAnimationFrame(animationId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            theta = 0;
+            drawGrid();
+            animate();
+        }
+
+        resetBtn.onclick = reset;
+
+        // Inizio
+        drawGrid();
+        animate();
+    </script>
+</body>
+</html>
